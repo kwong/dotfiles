@@ -48,11 +48,6 @@ zstyle ':completion:*' cache-path ~/.zsh/cache
 zstyle ':completion:*' accept-exact '*(N)'
 _comp_options+=(globdots)
 
-gcloud_sdk="$HOME/Downloads/google-cloud-sdk"
-[[ -f "$gcloud_sdk/path.zsh.inc" ]] && . "$gcloud_sdk/path.zsh.inc"
-[[ -f "$gcloud_sdk/completion.zsh.inc" ]] && . "$gcloud_sdk/completion.zsh.inc"
-unset gcloud_sdk
-
 # ---------------------------------------------------------------------------
 # Prompt (git branch via vcs_info)
 # ---------------------------------------------------------------------------
@@ -108,3 +103,7 @@ zsh_plugins="$HOME/.zsh/plugins"
 # [[ -f "$zsh_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && . "$zsh_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
 # [[ -f "$zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && . "$zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 unset zsh_plugins
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/kangwei/.local/bin:$PATH"
