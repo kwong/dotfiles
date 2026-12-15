@@ -6,23 +6,11 @@ typeset -U path PATH   # keep PATH entries unique
 unset LSCOLORS
 export CLICOLOR=1
 
-export GOPATH="$HOME/go"
-path+=("$GOPATH/bin")
-
-export USE_GKE_GCLOUD_AUTH_PLUGIN=True
-
-[[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
-
-### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
-export PATH="/Users/kangwei/.rd/bin:$PATH"
-### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/kangwei/.lmstudio/bin"
-# End of LM Studio CLI section
-
-# Added by Antigravity
-export PATH="/Users/kangwei/.antigravity/antigravity/bin:$PATH"
+if [[ -f "$HOME/.local/bin/env" ]]; then
+  . "$HOME/.local/bin/env"
+elif [[ -d "$HOME/.local/bin" ]]; then
+  path=("$HOME/.local/bin" $path)
+fi
 
 # ---------------------------------------------------------------------------
 # History
@@ -38,9 +26,19 @@ setopt share_history hist_ignore_all_dups hist_ignore_space extended_history
 setopt autocd
 
 # ---------------------------------------------------------------------------
-# Completion
+# Completion (cached; rebuild compdump at most once per 24h)
 # ---------------------------------------------------------------------------
-autoload -Uz compinit && compinit
+autoload -Uz compinit
+() {
+  setopt local_options extended_glob
+  local dump="${ZDOTDIR:-$HOME}/.zcompdump"
+  local -a stale=("$dump"(#qN.mh+24))
+  if [[ ! -f "$dump" || ${#stale} -gt 0 ]]; then
+    compinit
+  else
+    compinit -C
+  fi
+}
 zstyle ':completion:*' menu select
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' use-cache on
@@ -62,7 +60,7 @@ RPROMPT='%F{157}%T%f'
 # eval "$(starship init zsh)"
 
 # ---------------------------------------------------------------------------
-# Aliases
+# Core Aliases
 # ---------------------------------------------------------------------------
 # navigation
 alias ..='cd ..'
@@ -79,31 +77,10 @@ alias rm='rm -i'
 alias cp='cp -i'
 alias mv='mv -i'
 
-# terraform
-alias tf='terraform'
-alias tfi='terraform init'
-alias tfa='terraform apply'
-alias tfaa='terraform apply --auto-approve'
-alias tfd='terraform destroy'
-alias tfda='terraform destroy --auto-approve'
-alias tfp='terraform plan'
-alias tfsl='terraform state list'
-alias tff='terraform fmt'
-
-# git
-alias gs='git status'
-alias gc='git commit'
-alias gp='git pull --rebase'
-alias gl='git log --graph --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset" --abbrev-commit'
-
 # ---------------------------------------------------------------------------
-# Plugins (keep last; syntax-highlighting must be sourced at the very end)
+# Tool & Plugin Modules
 # ---------------------------------------------------------------------------
-zsh_plugins="$HOME/.zsh/plugins"
-# [[ -f "$zsh_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && . "$zsh_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
-# [[ -f "$zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && . "$zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-unset zsh_plugins
-
-
-# Added by Antigravity CLI installer
-export PATH="/Users/kangwei/.local/bin:$PATH"
+for _zsh_conf in "${0:A:h}/conf.d/"*.zsh(N); do
+  source "$_zsh_conf"
+done
+unset _zsh_conf
